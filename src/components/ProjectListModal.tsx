@@ -200,11 +200,14 @@ export default function ProjectListModal() {
           <div className="modal-card confirm-modal">
             <div className="modal-head">
               <div className="confirm-title">{t('switchConfirmTitle')}</div>
+              <div className="spacer" />
+              <button className="btn-close" disabled={busy} onClick={() => setPendingSwitch(null)} title={t('cancel')} aria-label={t('cancel')}>
+                <Icon name="close" size={16} />
+              </button>
             </div>
             <div className="modal-body">
               <div className="muted">{t('switchConfirmDesc', { name: currentProject.name })}</div>
               <div className="row gap" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
-                <button className="btn" disabled={busy} onClick={() => setPendingSwitch(null)}>{t('cancel')}</button>
                 <button
                   className="btn danger"
                   disabled={busy}
