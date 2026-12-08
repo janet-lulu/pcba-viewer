@@ -101,7 +101,7 @@ export default function TopBar() {
         <option value="zh">繁體中文</option>
         <option value="en">English</option>
       </select>
-      {status === 'dirty' && <span className="dirty-pill">● {t('dirtyBadge')}</span>}
+      {status === 'dirty' && <span className="dirty-pill">{t('dirtyBadge')}</span>}
       <button className="btn primary" disabled={!project || status === 'saving'} onClick={doSave}>
         <Icon name="save" /> {t('save')}
       </button>

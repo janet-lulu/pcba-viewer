@@ -4,28 +4,38 @@ import { viewApi } from '../viewApi';
 import { takeSnapshot } from './TopBar';
 import Icon from './Icon';
 
-export function Toolbar() {
-  const { t } = useTranslation();
-  const s = useStore();
-  const B = ({ on, icon, label, click }: { on?: boolean; icon: string; label: string; click: () => void }) => (
+function ToolBtn({ on, icon, label, click }: { on?: boolean; icon: string; label: string; click: () => void }) {
+  return (
     <button className={'tool' + (on ? ' on' : '')} title={label} onClick={click}>
       {icon === '__camera' ? <Icon name="camera" size={18} /> : icon}
     </button>
   );
+}
+
+export function Toolbar() {
+  const { t } = useTranslation();
+  const gizmoMode = useStore((s) => s.gizmoMode);
+  const placeMode = useStore((s) => s.placeMode);
+  const wireframe = useStore((s) => s.wireframe);
+  const axes = useStore((s) => s.axes);
+  const grid = useStore((s) => s.grid);
+  const modelId = useStore((s) => s.modelId);
+  const set = useStore((s) => s.set);
+
   return (
     <div className="toolbar">
-      <B icon="＋" label={t('zoomIn')} click={() => viewApi.zoom(0.8)} />
-      <B icon="－" label={t('zoomOut')} click={() => viewApi.zoom(1.25)} />
-      <B icon="⟲" label={t('resetView')} click={() => viewApi.reset()} />
+      <ToolBtn icon="＋" label={t('zoomIn')} click={() => viewApi.zoom(0.8)} />
+      <ToolBtn icon="－" label={t('zoomOut')} click={() => viewApi.zoom(1.25)} />
+      <ToolBtn icon="⟲" label={t('resetView')} click={() => viewApi.reset()} />
       <div className="sep" />
-      <B icon="✥" label={t('move')} on={s.gizmoMode === 'translate'} click={() => s.set({ gizmoMode: 'translate' })} />
-      <B icon="↻" label={t('rotateGizmo')} on={s.gizmoMode === 'rotate'} click={() => s.set({ gizmoMode: 'rotate' })} />
-      <B icon="⌖" label={t('place')} on={s.placeMode} click={() => s.set({ placeMode: !s.placeMode })} />
+      <ToolBtn icon="✥" label={t('move')} on={gizmoMode === 'translate'} click={() => set({ gizmoMode: 'translate' })} />
+      <ToolBtn icon="↻" label={t('rotateGizmo')} on={gizmoMode === 'rotate'} click={() => set({ gizmoMode: 'rotate' })} />
+      <ToolBtn icon="⌖" label={t('place')} on={placeMode} click={() => set({ placeMode: !placeMode })} />
       <div className="sep" />
-      <B icon="⌗" label={t('wireframe')} on={s.wireframe} click={() => s.set({ wireframe: !s.wireframe })} />
-      <B icon="⊹" label={t('axes')} on={s.axes} click={() => s.set({ axes: !s.axes })} />
-      <B icon="▦" label={t('grid')} on={s.grid} click={() => s.set({ grid: !s.grid })} />
-      <B icon="__camera" label={t('snapshot')} click={() => takeSnapshot(s.modelId)} />
+      <ToolBtn icon="⌗" label={t('wireframe')} on={wireframe} click={() => set({ wireframe: !wireframe })} />
+      <ToolBtn icon="⊹" label={t('axes')} on={axes} click={() => set({ axes: !axes })} />
+      <ToolBtn icon="▦" label={t('grid')} on={grid} click={() => set({ grid: !grid })} />
+      <ToolBtn icon="__camera" label={t('snapshot')} click={() => takeSnapshot(modelId)} />
     </div>
   );
 }

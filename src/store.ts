@@ -171,7 +171,27 @@ export const useStore = create<State>((set, get) => ({
   renameCurrentProject: (name) =>
     set((s) => (s.currentProject ? { currentProject: { ...s.currentProject, name } } : {})),
   setLayers: (layers, bounds) => set({ layers, bounds }),
-  toggleLayer: (id, visible) => set((s) => ({ layerVisible: { ...s.layerVisible, [id]: visible } })),
+  toggleLayer: (id, visible) =>
+    set((s) => {
+      const m = { ...s.layerVisible };
+      const setTree = (n: LayerNode) => {
+        m[n.id] = visible;
+        n.children.forEach(setTree);
+      };
+      const findAndApply = (list: LayerNode[], ancestors: LayerNode[]): boolean => {
+        for (const n of list) {
+          if (n.id === id) {
+            setTree(n);
+            if (visible) ancestors.forEach((a) => (m[a.id] = true));
+            return true;
+          }
+          if (findAndApply(n.children, [...ancestors, n])) return true;
+        }
+        return false;
+      };
+      if (!findAndApply(s.layers, [])) m[id] = visible;
+      return { layerVisible: m };
+    }),
   setAllLayers: (visible) =>
     set((s) => {
       const m: Record<string, boolean> = {};

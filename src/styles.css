@@ -87,7 +87,7 @@ html, body, #root { margin: 0; height: 100%; background: var(--bg); overflow: hi
 .proj-name-input:hover { border-color: var(--line); }
 .proj-name-input:focus { outline: none; border-color: var(--accent2); background: var(--bg); }
 .proj-model-label { white-space: nowrap; font-size: 12px; }
-.dirty-pill { font-size: 12px; font-weight: 600; color: #f59e0b; padding: 3px 8px; border-radius: 999px; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); white-space: nowrap; }
+.dirty-pill { font-size: 12px; font-weight: 600; color: #ff5722; padding: 3px 9px; border-radius: 999px; background: rgba(255, 87, 34, 0.14); border: 1px solid rgba(255, 87, 34, 0.5); white-space: nowrap; }
 .confirm-box { background: var(--panel2); border: 1px solid #f59e0b; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
 .confirm-title { font-weight: 600; color: #f59e0b; font-size: 14px; }
 .modal-backdrop { position: fixed; inset: 0; background: rgba(9, 12, 16, 0.78); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 24px; }

@@ -39,6 +39,7 @@ const PATHS: Record<string, JSX.Element> = {
     </>
   ),
   moon: <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" />,
+  close: <path d="M6 6l12 12M18 6L6 18" />,
 };
 
 export default function Icon({ name, size = 16 }: { name: keyof typeof PATHS; size?: number }) {

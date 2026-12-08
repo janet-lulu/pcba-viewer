@@ -102,7 +102,9 @@ export default function ProjectListModal() {
             <button className="btn primary" onClick={() => setCreating(true)}>＋ {t('newProject')}</button>
           )}
           {currentProject && (
-            <button className="btn" onClick={() => set({ projectListOpen: false })}>{t('close')}</button>
+            <button className="btn icon-only" onClick={() => set({ projectListOpen: false })} title={t('close')} aria-label={t('close')}>
+              <Icon name="close" size={16} />
+            </button>
           )}
         </div>
 
