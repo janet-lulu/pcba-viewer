@@ -25,6 +25,20 @@ const PATHS: Record<string, JSX.Element> = {
       <path d="M3.5 7.3L12 12.1l8.5-4.8M12 12.1v9.4" />
     </>
   ),
+  save: (
+    <>
+      <path d="M5 4h11l3 3v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" />
+      <path d="M8 4v5h7V4" />
+      <rect x="7.5" y="13" width="9" height="6" rx="0.8" />
+    </>
+  ),
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+    </>
+  ),
+  moon: <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" />,
 };
 
 export default function Icon({ name, size = 16 }: { name: keyof typeof PATHS; size?: number }) {

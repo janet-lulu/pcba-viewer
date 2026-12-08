@@ -7,6 +7,9 @@ export type SaveStatus = 'idle' | 'dirty' | 'saving' | 'saved' | 'error' | 'loca
 interface Bounds { center: Vec3; top: number; size: Vec3 }
 
 interface State {
+  // theme
+  theme: 'dark' | 'light';
+  toggleTheme: () => void;
   // project & model
   currentProject: Project | null;
   projectListOpen: boolean;
@@ -97,7 +100,18 @@ function commit(s: State, shapes: Shape[], key?: string): Partial<State> {
   };
 }
 
+const savedTheme = localStorage.getItem('pcba-theme') === 'light' ? 'light' : 'dark';
+document.documentElement.setAttribute('data-theme', savedTheme);
+
 export const useStore = create<State>((set, get) => ({
+  theme: savedTheme,
+  toggleTheme: () =>
+    set((s) => {
+      const next = s.theme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('pcba-theme', next);
+      document.documentElement.setAttribute('data-theme', next);
+      return { theme: next };
+    }),
   currentProject: null,
   projectListOpen: true,
   modelUrl: getModelUrl('pcba-demo'),

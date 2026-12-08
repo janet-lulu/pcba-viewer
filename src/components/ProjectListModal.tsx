@@ -1,18 +1,23 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { createProject, deleteProject, listProjects, updateProject } from '../api';
+import { createProject, deleteProject, listProjects } from '../api';
 import { getModelLabel, MODELS } from '../models';
 import { useStore } from '../store';
 import type { Project } from '../types';
 import Icon from './Icon';
+import { doSave } from './TopBar';
+
+type PendingSwitch =
+  | { type: 'open'; project: Project }
+  | { type: 'create'; name: string; modelId: string };
 
 export default function ProjectListModal() {
   const { t, i18n } = useTranslation();
   const open = useStore((s) => s.projectListOpen);
   const currentProject = useStore((s) => s.currentProject);
+  const saveStatus = useStore((s) => s.saveStatus);
   const openProject = useStore((s) => s.openProject);
   const closeProject = useStore((s) => s.closeProject);
-  const renameCurrentProject = useStore((s) => s.renameCurrentProject);
   const set = useStore((s) => s.set);
 
   const [projects, setProjects] = useState<Project[]>([]);
@@ -21,15 +26,15 @@ export default function ProjectListModal() {
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState('');
   const [newModelId, setNewModelId] = useState<string>(MODELS[0].id);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editName, setEditName] = useState('');
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [pendingSwitch, setPendingSwitch] = useState<PendingSwitch | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     let alive = true;
     setLoading(true);
+    setPendingSwitch(null);
     listProjects().then((res) => {
       if (!alive) return;
       setProjects(res.projects);
@@ -44,26 +49,35 @@ export default function ProjectListModal() {
 
   const via = source === 'server' ? 'saved' : 'local';
 
-  const handleCreate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newName.trim() || busy) return;
+  const runSwitch = async (action: PendingSwitch) => {
+    if (action.type === 'open') {
+      openProject(action.project, via);
+      return;
+    }
     setBusy(true);
-    const res = await createProject(newName, newModelId);
+    const res = await createProject(action.name, action.modelId);
     setBusy(false);
     setNewName('');
     setCreating(false);
     openProject(res.project, res.source === 'server' ? 'saved' : 'local');
   };
 
-  const handleRename = async (p: Project) => {
-    const trimmed = editName.trim();
-    if (!trimmed || busy) return;
-    setBusy(true);
-    const res = await updateProject(p.id, { name: trimmed });
-    setBusy(false);
-    setProjects((prev) => prev.map((x) => (x.id === p.id ? res.project : x)));
-    if (currentProject?.id === p.id) renameCurrentProject(res.project.name);
-    setEditingId(null);
+  const requestSwitch = (action: PendingSwitch) => {
+    if (action.type === 'open' && currentProject?.id === action.project.id) {
+      set({ projectListOpen: false });
+      return;
+    }
+    if (currentProject && saveStatus === 'dirty') {
+      setPendingSwitch(action);
+      return;
+    }
+    runSwitch(action);
+  };
+
+  const handleCreate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newName.trim() || busy) return;
+    requestSwitch({ type: 'create', name: newName.trim(), modelId: newModelId });
   };
 
   const handleDelete = async (id: string) => {
@@ -84,10 +98,6 @@ export default function ProjectListModal() {
         <div className="modal-head">
           <div className="logo"><Icon name="cube" size={20} /> {t('appName')} · {t('projectManagement')}</div>
           <div className="spacer" />
-          <select className="lang" value={i18n.language} onChange={(e) => i18n.changeLanguage(e.target.value)} title={t('lang')}>
-            <option value="zh">繁體中文</option>
-            <option value="en">English</option>
-          </select>
           {!creating && (
             <button className="btn primary" onClick={() => setCreating(true)}>＋ {t('newProject')}</button>
           )}
@@ -97,6 +107,43 @@ export default function ProjectListModal() {
         </div>
 
         <div className="modal-body">
+          {pendingSwitch && currentProject && (
+            <div className="confirm-box">
+              <div className="confirm-title">{t('switchConfirmTitle')}</div>
+              <div className="muted" style={{ marginTop: 4 }}>
+                {t('switchConfirmDesc', { name: currentProject.name })}
+              </div>
+              <div className="row gap" style={{ justifyContent: 'flex-end', marginTop: 12 }}>
+                <button className="btn" disabled={busy} onClick={() => setPendingSwitch(null)}>{t('cancel')}</button>
+                <button
+                  className="btn danger"
+                  disabled={busy}
+                  onClick={() => {
+                    const act = pendingSwitch;
+                    setPendingSwitch(null);
+                    runSwitch(act);
+                  }}
+                >
+                  {t('discardAndSwitch')}
+                </button>
+                <button
+                  className="btn primary"
+                  disabled={busy}
+                  onClick={async () => {
+                    const act = pendingSwitch;
+                    setBusy(true);
+                    await doSave();
+                    setBusy(false);
+                    setPendingSwitch(null);
+                    await runSwitch(act);
+                  }}
+                >
+                  <Icon name="save" /> {t('saveAndSwitch')}
+                </button>
+              </div>
+            </div>
+          )}
+
           {creating && (
             <form className="proj-form" onSubmit={handleCreate}>
               <div className="section-title" style={{ marginTop: 0 }}>{t('newProject')}</div>
@@ -144,60 +191,37 @@ export default function ProjectListModal() {
             <div className="proj-list">
               {projects.map((p) => {
                 const isActive = currentProject?.id === p.id;
-                const isEditing = editingId === p.id;
                 const isDeleting = deletingId === p.id;
                 return (
                   <div key={p.id} className={'proj-row' + (isActive ? ' sel' : '')}>
                     <div className="proj-info">
-                      {isEditing ? (
-                        <div className="row gap" style={{ marginTop: 0 }}>
-                          <input
-                            className="proj-edit-input"
-                            autoFocus
-                            value={editName}
-                            onChange={(e) => setEditName(e.target.value)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter') handleRename(p);
-                              if (e.key === 'Escape') setEditingId(null);
-                            }}
-                          />
-                          <button className="btn sm primary" disabled={!editName.trim() || busy} onClick={() => handleRename(p)}>{t('confirm')}</button>
-                          <button className="btn sm" onClick={() => setEditingId(null)}>{t('cancel')}</button>
-                        </div>
+                      <div className="proj-title">
+                        <span>{p.name}</span>
+                        {isActive && <span className="tag active">{t('currentBadge')}</span>}
+                      </div>
+                      <div className="proj-meta">
+                        <span>{getModelLabel(p.modelId, i18n.language)}</span>
+                        <span>·</span>
+                        <span>{t('featureCount', { count: p.shapes.length })}</span>
+                        <span>·</span>
+                        <span>{new Date(p.updatedAt).toLocaleString()}</span>
+                      </div>
+                    </div>
+
+                    <div className="proj-actions">
+                      {isDeleting ? (
+                        <>
+                          <span className="muted small" style={{ marginTop: 0 }}>{t('confirmDelete')}</span>
+                          <button className="btn sm danger" disabled={busy} onClick={() => handleDelete(p.id)}>{t('confirm')}</button>
+                          <button className="btn sm" onClick={() => setDeletingId(null)}>{t('cancel')}</button>
+                        </>
                       ) : (
                         <>
-                          <div className="proj-title">
-                            <span>{p.name}</span>
-                            {isActive && <span className="tag active">{t('currentBadge')}</span>}
-                          </div>
-                          <div className="proj-meta">
-                            <span>{getModelLabel(p.modelId, i18n.language)}</span>
-                            <span>·</span>
-                            <span>{t('featureCount', { count: p.shapes.length })}</span>
-                            <span>·</span>
-                            <span>{new Date(p.updatedAt).toLocaleString()}</span>
-                          </div>
+                          <button className="btn sm primary" onClick={() => requestSwitch({ type: 'open', project: p })}>{t('open')}</button>
+                          <button className="btn sm danger" onClick={() => setDeletingId(p.id)}>{t('delete')}</button>
                         </>
                       )}
                     </div>
-
-                    {!isEditing && (
-                      <div className="proj-actions">
-                        {isDeleting ? (
-                          <>
-                            <span className="muted small" style={{ marginTop: 0 }}>{t('confirmDelete')}</span>
-                            <button className="btn sm danger" disabled={busy} onClick={() => handleDelete(p.id)}>{t('confirm')}</button>
-                            <button className="btn sm" onClick={() => setDeletingId(null)}>{t('cancel')}</button>
-                          </>
-                        ) : (
-                          <>
-                            <button className="btn sm primary" onClick={() => openProject(p, via)}>{t('open')}</button>
-                            <button className="btn sm" onClick={() => { setEditingId(p.id); setEditName(p.name); setDeletingId(null); }}>{t('rename')}</button>
-                            <button className="btn sm danger" onClick={() => setDeletingId(p.id)}>{t('delete')}</button>
-                          </>
-                        )}
-                      </div>
-                    )}
                   </div>
                 );
               })}

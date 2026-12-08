@@ -136,6 +136,7 @@ function Scene() {
   const shapes = useStore((s) => s.shapes);
   const axes = useStore((s) => s.axes);
   const grid = useStore((s) => s.grid);
+  const theme = useStore((s) => s.theme);
   const { camera, gl, scene, controls } = useThree();
   const bounds = useStore((s) => s.bounds);
   const frames = useRef({ n: 0, t: performance.now() });
@@ -177,12 +178,12 @@ function Scene() {
       <Environment preset="city" />
       <Model />
       {shapes.map((s) => <ShapeMesh key={s.id} shape={s} />)}
-      {grid && <Grid args={[400, 400]} cellSize={5} sectionSize={25} fadeDistance={500} cellColor="#2a3340" sectionColor="#3d4b5e" infiniteGrid />}
+      {grid && <Grid args={[400, 400]} cellSize={5} sectionSize={25} fadeDistance={500} cellColor={theme === 'light' ? '#cbd5e1' : '#2a3340'} sectionColor={theme === 'light' ? '#94a3b8' : '#3d4b5e'} infiniteGrid />}
       {axes && <axesHelper name="__axes" args={[40]} />}
       <OrbitControls makeDefault enableDamping={false} maxDistance={2000} />
       {axes && (
         <GizmoHelper alignment="bottom-left" margin={[70, 70]}>
-          <GizmoViewport labelColor="white" axisHeadScale={0.9} />
+          <GizmoViewport labelColor={theme === 'light' ? '#0f172a' : 'white'} axisHeadScale={0.9} />
         </GizmoHelper>
       )}
     </>
@@ -190,6 +191,7 @@ function Scene() {
 }
 
 export default function Viewport() {
+  const theme = useStore((s) => s.theme);
   return (
     <Canvas
       camera={{ position: [90, 90, 110], fov: 45, near: 0.5, far: 5000 }}
@@ -197,7 +199,7 @@ export default function Viewport() {
       onPointerMissed={() => useStore.getState().select(null)}
       dpr={[1, 2]}
     >
-      <color attach="background" args={['#161b22']} />
+      <color attach="background" args={[theme === 'light' ? '#e8eef5' : '#161b22']} />
       <Scene />
     </Canvas>
   );
