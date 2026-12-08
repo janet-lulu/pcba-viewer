@@ -1,0 +1,47 @@
+// 純線條 SVG icon（stroke 使用 currentColor，與主題一致）
+const PATHS: Record<string, JSX.Element> = {
+  camera: (
+    <>
+      <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </>
+  ),
+  folder: <path d="M3 7a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7z" />,
+  eye: (
+    <>
+      <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" />
+      <circle cx="12" cy="12" r="2.8" />
+    </>
+  ),
+  eyeOff: (
+    <>
+      <path d="M2 12s3.6-6.5 10-6.5c2 0 3.7 0.5 5.1 1.3M22 12s-3.6 6.5-10 6.5c-2 0-3.7-0.5-5.1-1.3" />
+      <path d="M4 4l16 16" />
+    </>
+  ),
+  cube: (
+    <>
+      <path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3L12 2.5z" />
+      <path d="M3.5 7.3L12 12.1l8.5-4.8M12 12.1v9.4" />
+    </>
+  ),
+};
+
+export default function Icon({ name, size = 16 }: { name: keyof typeof PATHS; size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      style={{ verticalAlign: 'middle', flex: 'none' }}
+      aria-hidden
+    >
+      {PATHS[name]}
+    </svg>
+  );
+}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useStore } from '../store';
 import type { LayerNode, PaletteItem } from '../types';
+import Icon from './Icon';
 
 function LayerRow({ node, depth }: { node: LayerNode; depth: number }) {
   const visible = useStore((s) => s.layerVisible[node.id] ?? true);
@@ -23,13 +24,8 @@ function LayerRow({ node, depth }: { node: LayerNode; depth: number }) {
 function LayersTab() {
   const { t } = useTranslation();
   const layers = useStore((s) => s.layers);
-  const setAll = useStore((s) => s.setAllLayers);
   return (
     <>
-      <div className="row gap">
-        <button className="btn sm" onClick={() => setAll(true)}>{t('showAll')}</button>
-        <button className="btn sm" onClick={() => setAll(false)}>{t('hideAll')}</button>
-      </div>
       <div className="tree">
         {layers.length === 0 ? <div className="muted pad">{t('noLayers')}</div> : layers.map((l) => <LayerRow key={l.id} node={l} depth={0} />)}
       </div>
@@ -91,7 +87,7 @@ function ShapesTab() {
             <span className="swatch" style={{ background: s.color }} />
             <span className="sname">{s.name}</span>
             <span className="tag">{s.kind.toUpperCase()}</span>
-            <button className="icon-btn" title={t('visible')} onClick={(e) => { e.stopPropagation(); update(s.id, { visible: !s.visible }); }}>{s.visible ? '👁' : '—'}</button>
+            <button className="icon-btn" title={t('visible')} onClick={(e) => { e.stopPropagation(); update(s.id, { visible: !s.visible }); }}>{s.visible ? <Icon name="eye" size={15} /> : <Icon name="eyeOff" size={15} />}</button>
             <button className="icon-btn" title={t('delete')} onClick={(e) => { e.stopPropagation(); remove(s.id); }}>✕</button>
           </div>
         ))}

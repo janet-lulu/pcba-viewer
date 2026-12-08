@@ -1,6 +1,6 @@
 :root {
   --bg: #0f1318; --panel: #181e26; --panel2: #1f2630; --line: #2b3441; --text: #d7dee8; --muted: #7d8999;
-  --accent: #ff8a00; --accent2: #3d8bfd; --danger: #e5484d;
+  --accent: #3b82f6; --accent2: #3d8bfd; --danger: #e5484d;
   font-family: 'Segoe UI', 'Microsoft JhengHei', system-ui, sans-serif; font-size: 13px; color: var(--text);
 }
 * { box-sizing: border-box; }
@@ -10,11 +10,14 @@ html, body, #root { margin: 0; height: 100%; background: var(--bg); overflow: hi
 .topbar { height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
 .logo { font-weight: 700; font-size: 15px; color: var(--accent); margin-right: 8px; }
 .filename { color: var(--muted); margin-right: 8px; }
+.model-select { min-width: 170px; margin-right: 4px; }
+.logo { display: flex; align-items: center; gap: 6px; }
+.btn { display: inline-flex; align-items: center; gap: 6px; }
 .spacer { flex: 1; }
 .btn { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; font: inherit; }
 .btn:hover:not(:disabled) { border-color: var(--accent2); }
 .btn:disabled { opacity: .4; cursor: default; }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #1a1000; font-weight: 600; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; font-weight: 600; }
 .btn.danger { color: var(--danger); }
 .btn.sm { padding: 3px 8px; font-size: 12px; }
 .btn.wide { width: 100%; margin-top: 10px; }
@@ -44,7 +47,7 @@ html, body, #root { margin: 0; height: 100%; background: var(--bg); overflow: hi
 .palette-group { margin-bottom: 6px; }
 .shape-item { display: flex; align-items: center; gap: 6px; padding: 5px 6px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; }
 .shape-item:hover { background: var(--panel2); }
-.shape-item.sel { border-color: var(--accent); background: #2a2216; }
+.shape-item.sel { border-color: var(--accent); background: #17263f; }
 .sname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .swatch { width: 12px; height: 12px; border-radius: 3px; }
 .tag { font-size: 10px; padding: 1px 5px; border-radius: 4px; background: var(--line); color: var(--muted); }
@@ -55,7 +58,7 @@ html, body, #root { margin: 0; height: 100%; background: var(--bg); overflow: hi
 .toolbar { position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; gap: 4px; padding: 6px; background: rgba(24,30,38,.92); border: 1px solid var(--line); border-radius: 10px; }
 .tool { width: 34px; height: 34px; font-size: 16px; background: none; color: var(--text); border: 1px solid transparent; border-radius: 6px; cursor: pointer; }
 .tool:hover { background: var(--panel2); }
-.tool.on { background: var(--accent); color: #1a1000; }
+.tool.on { background: var(--accent); color: #ffffff; }
 .sep { height: 1px; background: var(--line); margin: 2px 0; }
 .field { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 8px; margin-bottom: 6px; }
 .field > span { color: var(--muted); }
@@ -69,5 +72,5 @@ html, body, #root { margin: 0; height: 100%; background: var(--bg); overflow: hi
 .pts input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 4px; font: inherit; }
 .badge { padding: 2px 8px; background: var(--line); border-radius: 10px; font-size: 12px; }
 .statusbar { height: 28px; display: flex; align-items: center; gap: 18px; padding: 0 12px; background: var(--panel); border-top: 1px solid var(--line); font-size: 12px; }
-.chip { background: var(--accent); color: #1a1000; padding: 1px 8px; border-radius: 10px; }
+.chip { background: var(--accent); color: #ffffff; padding: 1px 8px; border-radius: 10px; }
 .save-saved, .save-local { color: #4cc38a; } .save-dirty { color: #f5b400; } .save-error { color: var(--danger); }

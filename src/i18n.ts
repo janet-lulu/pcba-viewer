@@ -2,14 +2,15 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
 const zh = {
-  appName: 'PCBA 檢視編輯器',
+  appName: 'PCBA Viewer',
   openGlb: '開啟 GLB',
-  save: '儲存到後端',
+  save: '儲存',
   snapshot: '快照截圖',
   undo: '復原',
   redo: '重做',
   layers: '圖層',
-  shapes: '形狀',
+  shapes: '特徵',
+  dimensions: '尺寸',
   showAll: '全部顯示',
   hideAll: '全部隱藏',
   noLayers: '載入模型中…',
@@ -68,14 +69,15 @@ const zh = {
 };
 
 const en: typeof zh = {
-  appName: 'PCBA Viewer & Editor',
+  appName: 'PCBA Viewer',
   openGlb: 'Open GLB',
-  save: 'Save to backend',
+  save: 'Save',
   snapshot: 'Snapshot',
   undo: 'Undo',
   redo: 'Redo',
   layers: 'Layers',
-  shapes: 'Shapes',
+  shapes: 'Features',
+  dimensions: 'Dimensions',
   showAll: 'Show all',
   hideAll: 'Hide all',
   noLayers: 'Loading model…',

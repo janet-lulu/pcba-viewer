@@ -61,7 +61,7 @@ function Editor({ shape }: { shape: Shape }) {
       <Field label={t('name')}><input value={shape.name} onChange={(e) => updateShape(shape.id, { name: e.target.value }, k('name'))} /></Field>
       <Field label={t('type')}><span className="badge">{shape.kind.toUpperCase()} · {t(shape.type === 'box' ? 'cuboid' : shape.type)}</span></Field>
 
-      <div className="section-title">{t('shapes')}</div>
+      <div className="section-title">{t('dimensions')}</div>
       {(shape.type === 'circle' || shape.type === 'sphere' || shape.type === 'cylinder') && num('radius', t('radius'))}
       {(shape.type === 'rect' || shape.type === 'box') && <>{num('width', t('width'))}{num('depth', t('depth'))}</>}
       {shape.type !== 'sphere' && num('height', hLabel)}

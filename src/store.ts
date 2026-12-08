@@ -56,23 +56,23 @@ const defaults = (item: PaletteItem): Pick<Shape, 'type' | 'params' | 'name' | '
   const is2d = item.kind === '2d';
   const t = is2d ? 0.1 : 5;
   switch (item.type) {
-    case 'circle': return { type: 'circle', params: { radius: 4, height: t }, name: 'Circle', color: '#f5b400', opacity: 0.9 };
+    case 'circle': return { type: 'circle', params: { radius: 4, height: t }, name: 'Circle', color: '#7cc4ff', opacity: 0.9 };
     case 'rect':
       return item.variant === 'square'
-        ? { type: 'rect', params: { width: 8, depth: 8, height: t }, name: 'Square', color: '#f5b400', opacity: 0.9 }
-        : { type: 'rect', params: { width: 12, depth: 6, height: t }, name: 'Rectangle', color: '#f5b400', opacity: 0.9 };
-    case 'sphere': return { type: 'sphere', params: { radius: 3 }, name: 'Sphere', color: '#ff7a1a', opacity: 0.85 };
-    case 'cylinder': return { type: 'cylinder', params: { radius: 3, height: 6 }, name: 'Cylinder', color: '#ff7a1a', opacity: 0.85 };
+        ? { type: 'rect', params: { width: 8, depth: 8, height: t }, name: 'Square', color: '#7cc4ff', opacity: 0.9 }
+        : { type: 'rect', params: { width: 12, depth: 6, height: t }, name: 'Rectangle', color: '#7cc4ff', opacity: 0.9 };
+    case 'sphere': return { type: 'sphere', params: { radius: 3 }, name: 'Sphere', color: '#2f8cff', opacity: 0.85 };
+    case 'cylinder': return { type: 'cylinder', params: { radius: 3, height: 6 }, name: 'Cylinder', color: '#2f8cff', opacity: 0.85 };
     case 'box':
       return item.variant === 'cube'
-        ? { type: 'box', params: { width: 6, depth: 6, height: 6 }, name: 'Cube', color: '#ff7a1a', opacity: 0.85 }
-        : { type: 'box', params: { width: 10, depth: 6, height: 4 }, name: 'Cuboid', color: '#ff7a1a', opacity: 0.85 };
+        ? { type: 'box', params: { width: 6, depth: 6, height: 6 }, name: 'Cube', color: '#2f8cff', opacity: 0.85 }
+        : { type: 'box', params: { width: 10, depth: 6, height: 4 }, name: 'Cuboid', color: '#2f8cff', opacity: 0.85 };
     default:
       return {
         type: 'polygon',
         params: { points: [[0, 0], [10, 0], [12, 6], [5, 10], [-2, 5]], height: is2d ? 0.1 : 3 },
         name: 'Polygon',
-        color: is2d ? '#f5b400' : '#ff7a1a',
+        color: is2d ? '#7cc4ff' : '#2f8cff',
         opacity: 0.85,
       };
   }

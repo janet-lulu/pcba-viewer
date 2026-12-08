@@ -2,12 +2,15 @@ import { useTranslation } from 'react-i18next';
 import { useStore } from '../store';
 import { viewApi } from '../viewApi';
 import { takeSnapshot } from './TopBar';
+import Icon from './Icon';
 
 export function Toolbar() {
   const { t } = useTranslation();
   const s = useStore();
   const B = ({ on, icon, label, click }: { on?: boolean; icon: string; label: string; click: () => void }) => (
-    <button className={'tool' + (on ? ' on' : '')} title={label} onClick={click}>{icon}</button>
+    <button className={'tool' + (on ? ' on' : '')} title={label} onClick={click}>
+      {icon === '__camera' ? <Icon name="camera" size={18} /> : icon}
+    </button>
   );
   return (
     <div className="toolbar">
@@ -22,7 +25,7 @@ export function Toolbar() {
       <B icon="⌗" label={t('wireframe')} on={s.wireframe} click={() => s.set({ wireframe: !s.wireframe })} />
       <B icon="⊹" label={t('axes')} on={s.axes} click={() => s.set({ axes: !s.axes })} />
       <B icon="▦" label={t('grid')} on={s.grid} click={() => s.set({ grid: !s.grid })} />
-      <B icon="📷" label={t('snapshot')} click={() => takeSnapshot(s.modelId)} />
+      <B icon="__camera" label={t('snapshot')} click={() => takeSnapshot(s.modelId)} />
     </div>
   );
 }
