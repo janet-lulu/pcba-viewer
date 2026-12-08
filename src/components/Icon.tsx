@@ -40,6 +40,19 @@ const PATHS: Record<string, JSX.Element> = {
   ),
   moon: <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  move: (
+    <>
+      <path d="M12 3v18M3 12h18" />
+      <path d="M10.2 4.8L12 3l1.8 1.8M10.2 19.2L12 21l1.8-1.8M4.8 10.2L3 12l1.8 1.8M19.2 10.2L21 12l-1.8 1.8" />
+    </>
+  ),
+  target: (
+    <>
+      <circle cx="12" cy="12" r="6" />
+      <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
+      <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
+    </>
+  ),
 };
 
 export default function Icon({ name, size = 16 }: { name: keyof typeof PATHS; size?: number }) {
