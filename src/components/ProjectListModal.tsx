@@ -102,50 +102,13 @@ export default function ProjectListModal() {
             <button className="btn primary" onClick={() => setCreating(true)}>＋ {t('newProject')}</button>
           )}
           {currentProject && (
-            <button className="btn icon-only" onClick={() => set({ projectListOpen: false })} title={t('close')} aria-label={t('close')}>
-              <Icon name="close" size={16} />
+            <button className="btn-close" onClick={() => set({ projectListOpen: false })} title={t('close')} aria-label={t('close')}>
+              <Icon name="close" size={18} />
             </button>
           )}
         </div>
 
         <div className="modal-body">
-          {pendingSwitch && currentProject && (
-            <div className="confirm-box">
-              <div className="confirm-title">{t('switchConfirmTitle')}</div>
-              <div className="muted" style={{ marginTop: 4 }}>
-                {t('switchConfirmDesc', { name: currentProject.name })}
-              </div>
-              <div className="row gap" style={{ justifyContent: 'flex-end', marginTop: 12 }}>
-                <button className="btn" disabled={busy} onClick={() => setPendingSwitch(null)}>{t('cancel')}</button>
-                <button
-                  className="btn danger"
-                  disabled={busy}
-                  onClick={() => {
-                    const act = pendingSwitch;
-                    setPendingSwitch(null);
-                    runSwitch(act);
-                  }}
-                >
-                  {t('discardAndSwitch')}
-                </button>
-                <button
-                  className="btn primary"
-                  disabled={busy}
-                  onClick={async () => {
-                    const act = pendingSwitch;
-                    setBusy(true);
-                    await doSave();
-                    setBusy(false);
-                    setPendingSwitch(null);
-                    await runSwitch(act);
-                  }}
-                >
-                  <Icon name="save" /> {t('saveAndSwitch')}
-                </button>
-              </div>
-            </div>
-          )}
-
           {creating && (
             <form className="proj-form" onSubmit={handleCreate}>
               <div className="section-title" style={{ marginTop: 0 }}>{t('newProject')}</div>
@@ -231,6 +194,47 @@ export default function ProjectListModal() {
           )}
         </div>
       </div>
+
+      {pendingSwitch && currentProject && (
+        <div className="modal-backdrop modal-sub">
+          <div className="modal-card confirm-modal">
+            <div className="modal-head">
+              <div className="confirm-title">{t('switchConfirmTitle')}</div>
+            </div>
+            <div className="modal-body">
+              <div className="muted">{t('switchConfirmDesc', { name: currentProject.name })}</div>
+              <div className="row gap" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
+                <button className="btn" disabled={busy} onClick={() => setPendingSwitch(null)}>{t('cancel')}</button>
+                <button
+                  className="btn danger"
+                  disabled={busy}
+                  onClick={() => {
+                    const act = pendingSwitch;
+                    setPendingSwitch(null);
+                    runSwitch(act);
+                  }}
+                >
+                  {t('discardAndSwitch')}
+                </button>
+                <button
+                  className="btn primary"
+                  disabled={busy}
+                  onClick={async () => {
+                    const act = pendingSwitch;
+                    setBusy(true);
+                    await doSave();
+                    setBusy(false);
+                    setPendingSwitch(null);
+                    await runSwitch(act);
+                  }}
+                >
+                  <Icon name="save" /> {t('saveAndSwitch')}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

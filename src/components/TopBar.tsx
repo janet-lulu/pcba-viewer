@@ -93,7 +93,6 @@ export default function TopBar() {
       <div className="spacer" />
       <button className="btn" disabled={!project || !canUndo} onClick={() => useStore.getState().undo()} title="Ctrl+Z">↶ {t('undo')}</button>
       <button className="btn" disabled={!project || !canRedo} onClick={() => useStore.getState().redo()} title="Ctrl+Y">↷ {t('redo')}</button>
-      <button className="btn" disabled={!project} onClick={() => takeSnapshot(project?.name ?? 'pcba')}><Icon name="camera" /> {t('snapshot')}</button>
       <button className="btn icon-only" onClick={toggleTheme} title={theme === 'dark' ? t('themeDark') : t('themeLight')}>
         <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
       </button>
