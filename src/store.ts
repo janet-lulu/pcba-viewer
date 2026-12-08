@@ -1,0 +1,195 @@
+import { create } from 'zustand';
+import type { LayerNode, PaletteItem, Shape, Vec3 } from './types';
+
+export type SaveStatus = 'idle' | 'dirty' | 'saving' | 'saved' | 'error' | 'local';
+
+interface Bounds { center: Vec3; top: number; size: Vec3 }
+
+interface State {
+  // model
+  modelUrl: string;
+  modelId: string;
+  layers: LayerNode[];
+  layerVisible: Record<string, boolean>;
+  bounds: Bounds;
+  // view
+  wireframe: boolean;
+  axes: boolean;
+  grid: boolean;
+  placeMode: boolean;
+  gizmoMode: 'translate' | 'rotate';
+  cursor: Vec3 | null;
+  fps: number;
+  // shapes
+  shapes: Shape[];
+  selectedId: string | null;
+  past: Shape[][];
+  future: Shape[][];
+  lastKey: string | null;
+  lastTime: number;
+  saveStatus: SaveStatus;
+  savedShapes: Shape[] | null; // 最近一次儲存/載入的快照，用來判斷 undo 後是否回到已儲存狀態
+  savedVia: 'saved' | 'local';
+  markSaved: (via: 'saved' | 'local') => void;
+
+  setModel: (url: string, id: string) => void;
+  setLayers: (l: LayerNode[], b: Bounds) => void;
+  toggleLayer: (id: string, visible: boolean) => void;
+  setAllLayers: (visible: boolean) => void;
+  set: (p: Partial<State>) => void;
+
+  loadShapes: (s: Shape[]) => void;
+  addShape: (item: PaletteItem) => void;
+  updateShape: (id: string, patch: Partial<Shape>, key?: string) => void;
+  updateParams: (id: string, patch: Partial<Shape['params']>, key?: string) => void;
+  removeShape: (id: string) => void;
+  duplicateShape: (id: string) => void;
+  select: (id: string | null) => void;
+  undo: () => void;
+  redo: () => void;
+}
+
+const MAX_HISTORY = 100;
+const COALESCE_MS = 700;
+
+const defaults = (item: PaletteItem): Pick<Shape, 'type' | 'params' | 'name' | 'color' | 'opacity'> => {
+  const is2d = item.kind === '2d';
+  const t = is2d ? 0.1 : 5;
+  switch (item.type) {
+    case 'circle': return { type: 'circle', params: { radius: 4, height: t }, name: 'Circle', color: '#f5b400', opacity: 0.9 };
+    case 'rect':
+      return item.variant === 'square'
+        ? { type: 'rect', params: { width: 8, depth: 8, height: t }, name: 'Square', color: '#f5b400', opacity: 0.9 }
+        : { type: 'rect', params: { width: 12, depth: 6, height: t }, name: 'Rectangle', color: '#f5b400', opacity: 0.9 };
+    case 'sphere': return { type: 'sphere', params: { radius: 3 }, name: 'Sphere', color: '#ff7a1a', opacity: 0.85 };
+    case 'cylinder': return { type: 'cylinder', params: { radius: 3, height: 6 }, name: 'Cylinder', color: '#ff7a1a', opacity: 0.85 };
+    case 'box':
+      return item.variant === 'cube'
+        ? { type: 'box', params: { width: 6, depth: 6, height: 6 }, name: 'Cube', color: '#ff7a1a', opacity: 0.85 }
+        : { type: 'box', params: { width: 10, depth: 6, height: 4 }, name: 'Cuboid', color: '#ff7a1a', opacity: 0.85 };
+    default:
+      return {
+        type: 'polygon',
+        params: { points: [[0, 0], [10, 0], [12, 6], [5, 10], [-2, 5]], height: is2d ? 0.1 : 3 },
+        name: 'Polygon',
+        color: is2d ? '#f5b400' : '#ff7a1a',
+        opacity: 0.85,
+      };
+  }
+};
+
+// 歷史：寫入前先把「目前 shapes」推入 past；相同 key 在短時間內合併成一筆
+function commit(s: State, shapes: Shape[], key?: string): Partial<State> {
+  const now = Date.now();
+  const coalesce = key && key === s.lastKey && now - s.lastTime < COALESCE_MS;
+  return {
+    shapes,
+    past: coalesce ? s.past : [...s.past, s.shapes].slice(-MAX_HISTORY),
+    future: [],
+    lastKey: key ?? null,
+    lastTime: now,
+    saveStatus: 'dirty',
+  };
+}
+
+export const useStore = create<State>((set, get) => ({
+  modelUrl: import.meta.env.BASE_URL + 'models/pcba-demo.glb',
+  modelId: 'pcba-demo',
+  layers: [],
+  layerVisible: {},
+  bounds: { center: [0, 0, 0], top: 0, size: [100, 10, 70] },
+  wireframe: false,
+  axes: true,
+  grid: true,
+  placeMode: false,
+  gizmoMode: 'translate',
+  cursor: null,
+  fps: 0,
+  shapes: [],
+  selectedId: null,
+  past: [],
+  future: [],
+  lastKey: null,
+  lastTime: 0,
+  saveStatus: 'idle',
+  savedShapes: null,
+  savedVia: 'saved',
+  markSaved: (via) => set((s) => ({ saveStatus: via, savedVia: via, savedShapes: s.shapes })),
+
+  set: (p) => set(p),
+  setModel: (url, id) => set({ modelUrl: url, modelId: id, layers: [], layerVisible: {}, shapes: [], selectedId: null, past: [], future: [], saveStatus: 'idle' }),
+  setLayers: (layers, bounds) => set({ layers, bounds }),
+  toggleLayer: (id, visible) => set((s) => ({ layerVisible: { ...s.layerVisible, [id]: visible } })),
+  setAllLayers: (visible) =>
+    set((s) => {
+      const m: Record<string, boolean> = {};
+      const walk = (n: LayerNode) => { m[n.id] = visible; n.children.forEach(walk); };
+      s.layers.forEach(walk);
+      return { layerVisible: m };
+    }),
+
+  loadShapes: (shapes) => set({ shapes, savedShapes: shapes, past: [], future: [], selectedId: null, saveStatus: 'saved', lastKey: null }),
+
+  addShape: (item) => {
+    const s = get();
+    const d = defaults(item);
+    const n = s.shapes.length;
+    const shape: Shape = {
+      id: crypto.randomUUID(),
+      kind: item.kind,
+      ...d,
+      name: `${d.name}_${n + 1}`,
+      position: [s.bounds.center[0] + s.bounds.size[0] * 0.2 + (n % 5) * 4, s.bounds.top, s.bounds.center[2] + s.bounds.size[2] * 0.3 - Math.floor(n / 5) * 5],
+      rotation: [0, 0, 0],
+      visible: true,
+    };
+    set({ ...commit(s, [...s.shapes, shape]), selectedId: shape.id });
+  },
+
+  updateShape: (id, patch, key) => {
+    const s = get();
+    set(commit(s, s.shapes.map((x) => (x.id === id ? { ...x, ...patch } : x)), key));
+  },
+  updateParams: (id, patch, key) => {
+    const s = get();
+    set(commit(s, s.shapes.map((x) => (x.id === id ? { ...x, params: { ...x.params, ...patch } } : x)), key));
+  },
+  removeShape: (id) => {
+    const s = get();
+    set({ ...commit(s, s.shapes.filter((x) => x.id !== id)), selectedId: s.selectedId === id ? null : s.selectedId });
+  },
+  duplicateShape: (id) => {
+    const s = get();
+    const src = s.shapes.find((x) => x.id === id);
+    if (!src) return;
+    const copy: Shape = {
+      ...JSON.parse(JSON.stringify(src)),
+      id: crypto.randomUUID(),
+      name: src.name + '_copy',
+      position: [src.position[0] + 3, src.position[1], src.position[2] + 3],
+    };
+    set({ ...commit(s, [...s.shapes, copy]), selectedId: copy.id });
+  },
+  select: (id) => set({ selectedId: id }),
+
+  undo: () => {
+    const s = get();
+    if (!s.past.length) return;
+    const prev = s.past[s.past.length - 1];
+    set({
+      shapes: prev, past: s.past.slice(0, -1), future: [s.shapes, ...s.future], lastKey: null,
+      saveStatus: prev === s.savedShapes ? s.savedVia : 'dirty',
+      selectedId: prev.some((x) => x.id === s.selectedId) ? s.selectedId : null,
+    });
+  },
+  redo: () => {
+    const s = get();
+    if (!s.future.length) return;
+    const next = s.future[0];
+    set({
+      shapes: next, future: s.future.slice(1), past: [...s.past, s.shapes], lastKey: null,
+      saveStatus: next === s.savedShapes ? s.savedVia : 'dirty',
+      selectedId: next.some((x) => x.id === s.selectedId) ? s.selectedId : null,
+    });
+  },
+}));

@@ -1,0 +1,73 @@
+:root {
+  --bg: #0f1318; --panel: #181e26; --panel2: #1f2630; --line: #2b3441; --text: #d7dee8; --muted: #7d8999;
+  --accent: #ff8a00; --accent2: #3d8bfd; --danger: #e5484d;
+  font-family: 'Segoe UI', 'Microsoft JhengHei', system-ui, sans-serif; font-size: 13px; color: var(--text);
+}
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; background: var(--bg); overflow: hidden; }
+.app { display: flex; flex-direction: column; height: 100%; }
+.main { flex: 1; display: flex; min-height: 0; }
+.topbar { height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.logo { font-weight: 700; font-size: 15px; color: var(--accent); margin-right: 8px; }
+.filename { color: var(--muted); margin-right: 8px; }
+.spacer { flex: 1; }
+.btn { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; font: inherit; }
+.btn:hover:not(:disabled) { border-color: var(--accent2); }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #1a1000; font-weight: 600; }
+.btn.danger { color: var(--danger); }
+.btn.sm { padding: 3px 8px; font-size: 12px; }
+.btn.wide { width: 100%; margin-top: 10px; }
+.lang { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px; font: inherit; }
+.left, .right { width: 280px; background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+.left { border-right: 1px solid var(--line); }
+.right { border-left: 1px solid var(--line); width: 310px; }
+.tabs { display: flex; border-bottom: 1px solid var(--line); }
+.tabs button { flex: 1; padding: 10px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); cursor: pointer; font: inherit; }
+.tabs button.on { color: var(--text); border-bottom-color: var(--accent); }
+.panel-title { padding: 10px 12px; font-weight: 600; border-bottom: 1px solid var(--line); }
+.panel-body { flex: 1; overflow: auto; padding: 10px 10px 48px; min-height: 0; }
+.pts-wrap { max-height: 190px; overflow: auto; margin-bottom: 6px; }
+.row { display: flex; } .gap { gap: 6px; margin-top: 8px; }
+.muted { color: var(--muted); } .small { font-size: 11px; margin-top: 4px; } .pad { padding: 8px; }
+.tree { margin-top: 8px; }
+.layer-row { display: flex; align-items: center; gap: 4px; height: 26px; border-radius: 4px; }
+.layer-row:hover { background: var(--panel2); }
+.caret { width: 12px; cursor: pointer; color: var(--muted); }
+.lname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lname.off { opacity: .4; text-decoration: line-through; }
+.section-title { margin: 14px 0 6px; font-size: 11px; font-weight: 600; letter-spacing: .04em; color: var(--muted); text-transform: uppercase; }
+.palette { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 4px; }
+.pal-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; font-size: 11px; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+.pal-btn:hover { border-color: var(--accent); }
+.pal-icon { font-size: 18px; color: var(--accent); }
+.palette-group { margin-bottom: 6px; }
+.shape-item { display: flex; align-items: center; gap: 6px; padding: 5px 6px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; }
+.shape-item:hover { background: var(--panel2); }
+.shape-item.sel { border-color: var(--accent); background: #2a2216; }
+.sname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.swatch { width: 12px; height: 12px; border-radius: 3px; }
+.tag { font-size: 10px; padding: 1px 5px; border-radius: 4px; background: var(--line); color: var(--muted); }
+.icon-btn { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 2px 4px; }
+.icon-btn:hover:not(:disabled) { color: var(--text); }
+.viewport { flex: 1; position: relative; min-width: 0; }
+.viewport canvas { display: block; }
+.toolbar { position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; gap: 4px; padding: 6px; background: rgba(24,30,38,.92); border: 1px solid var(--line); border-radius: 10px; }
+.tool { width: 34px; height: 34px; font-size: 16px; background: none; color: var(--text); border: 1px solid transparent; border-radius: 6px; cursor: pointer; }
+.tool:hover { background: var(--panel2); }
+.tool.on { background: var(--accent); color: #1a1000; }
+.sep { height: 1px; background: var(--line); margin: 2px 0; }
+.field { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 8px; margin-bottom: 6px; }
+.field > span { color: var(--muted); }
+.field input:not([type=range]):not([type=color]) { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 5px 6px; font: inherit; }
+.field input:focus, .pts input:focus { outline: 1px solid var(--accent2); }
+.field:has(.vec3) { grid-template-columns: 1fr; }
+.vec3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.vec-cell { display: flex; align-items: center; gap: 3px; } .vec-cell em { color: var(--muted); font-style: normal; font-size: 11px; }
+.pts { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
+.pts td { padding: 2px; } .pts td:first-child { color: var(--muted); width: 20px; }
+.pts input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 4px; font: inherit; }
+.badge { padding: 2px 8px; background: var(--line); border-radius: 10px; font-size: 12px; }
+.statusbar { height: 28px; display: flex; align-items: center; gap: 18px; padding: 0 12px; background: var(--panel); border-top: 1px solid var(--line); font-size: 12px; }
+.chip { background: var(--accent); color: #1a1000; padding: 1px 8px; border-radius: 10px; }
+.save-saved, .save-local { color: #4cc38a; } .save-dirty { color: #f5b400; } .save-error { color: var(--danger); }
