@@ -80,7 +80,7 @@ html, body, #root { margin: 0; height: 100%; background: var(--bg); overflow: hi
 .badge { padding: 2px 8px; background: var(--line); border-radius: 10px; font-size: 12px; }
 .statusbar { height: 28px; display: flex; align-items: center; gap: 18px; padding: 0 12px; background: var(--panel); border-top: 1px solid var(--line); font-size: 12px; }
 .chip { background: var(--accent); color: #ffffff; padding: 1px 8px; border-radius: 10px; }
-.save-saved, .save-local { color: #4cc38a; } .save-dirty { color: #ff5722; } .save-error { color: var(--danger); }
+.save-saved, .save-local { color: #4cc38a; } .save-dirty { display: inline-flex; align-items: center; gap: 4px; color: #ff5722; } .save-error { color: var(--danger); }
 .empty-stage { background: radial-gradient(circle at 50% 45%, var(--panel2), var(--bg)); }
 .proj-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; max-width: 400px; }
 .proj-name-input { background: transparent; color: var(--text); border: 1px solid transparent; border-radius: 4px; padding: 2px 6px; font: inherit; font-weight: 600; min-width: 110px; max-width: 210px; }

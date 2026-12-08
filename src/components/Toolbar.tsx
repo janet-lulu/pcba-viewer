@@ -54,7 +54,10 @@ export function StatusBar() {
       <span className="muted">{t('mouseHint')}</span>
       {place && <span className="chip">⌖ {t('place')}</span>}
       <span className="spacer" />
-      <span className={'save-' + status}>{t(map[status])}</span>
+      <span className={'save-' + status}>
+        {t(map[status])}
+        {status === 'dirty' && <Icon name="alert" size={13} />}
+      </span>
       <span>{fps} FPS</span>
     </footer>
   );
