@@ -29,10 +29,13 @@ export interface Shape {
   visible: boolean;
 }
 
-export interface ShapePayload {
+export interface Project {
+  id: string;
+  name: string;
   modelId: string;
   unit: 'mm';
   shapes: Shape[];
+  updatedAt: string;
 }
 
 export interface LayerNode {

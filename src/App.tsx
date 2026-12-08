@@ -6,29 +6,19 @@ import LeftPanel from './components/LeftPanel';
 import Inspector from './components/Inspector';
 import Viewport from './components/Viewport';
 import { Toolbar, StatusBar } from './components/Toolbar';
+import ProjectListModal from './components/ProjectListModal';
 import { useStore } from './store';
-import { loadShapes } from './api';
 
 export default function App() {
+  const currentProject = useStore((s) => s.currentProject);
   const modelUrl = useStore((s) => s.modelUrl);
-  const modelId = useStore((s) => s.modelId);
-
-  // 載入模型後，從後端取回已儲存的形狀參數並重建
-  useEffect(() => {
-    let alive = true;
-    loadShapes(modelId).then((r) => {
-      if (!alive) return;
-      useStore.getState().loadShapes(r.shapes);
-      useStore.getState().set({ saveStatus: r.shapes.length ? (r.source === 'server' ? 'saved' : 'local') : 'idle' });
-    });
-    return () => { alive = false; };
-  }, [modelId]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement).tagName;
       const typing = tag === 'INPUT' || tag === 'TEXTAREA';
       const s = useStore.getState();
+      if (!s.currentProject || s.projectListOpen) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); e.shiftKey ? s.redo() : s.undo(); }
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y' && !typing) { e.preventDefault(); s.redo(); }
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); doSave(); }
@@ -42,14 +32,21 @@ export default function App() {
     <div className="app">
       <TopBar />
       <div className="main">
-        <LeftPanel />
-        <div className="viewport" key={modelUrl}>
-          <Suspense fallback={null}><Viewport /></Suspense>
-          <Toolbar />
-        </div>
-        <Inspector />
+        {currentProject ? (
+          <>
+            <LeftPanel />
+            <div className="viewport" key={currentProject.id + ':' + modelUrl}>
+              <Suspense fallback={null}><Viewport /></Suspense>
+              <Toolbar />
+            </div>
+            <Inspector />
+          </>
+        ) : (
+          <div className="viewport empty-stage" />
+        )}
       </div>
       <StatusBar />
+      <ProjectListModal />
     </div>
   );
 }

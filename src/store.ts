@@ -1,12 +1,15 @@
 import { create } from 'zustand';
-import type { LayerNode, PaletteItem, Shape, Vec3 } from './types';
+import type { LayerNode, PaletteItem, Project, Shape, Vec3 } from './types';
+import { getModelUrl } from './models';
 
 export type SaveStatus = 'idle' | 'dirty' | 'saving' | 'saved' | 'error' | 'local';
 
 interface Bounds { center: Vec3; top: number; size: Vec3 }
 
 interface State {
-  // model
+  // project & model
+  currentProject: Project | null;
+  projectListOpen: boolean;
   modelUrl: string;
   modelId: string;
   layers: LayerNode[];
@@ -32,7 +35,9 @@ interface State {
   savedVia: 'saved' | 'local';
   markSaved: (via: 'saved' | 'local') => void;
 
-  setModel: (url: string, id: string) => void;
+  openProject: (p: Project, via?: 'saved' | 'local') => void;
+  closeProject: () => void;
+  renameCurrentProject: (name: string) => void;
   setLayers: (l: LayerNode[], b: Bounds) => void;
   toggleLayer: (id: string, visible: boolean) => void;
   setAllLayers: (visible: boolean) => void;
@@ -93,7 +98,9 @@ function commit(s: State, shapes: Shape[], key?: string): Partial<State> {
 }
 
 export const useStore = create<State>((set, get) => ({
-  modelUrl: import.meta.env.BASE_URL + 'models/pcba-demo.glb',
+  currentProject: null,
+  projectListOpen: true,
+  modelUrl: getModelUrl('pcba-demo'),
   modelId: 'pcba-demo',
   layers: [],
   layerVisible: {},
@@ -117,7 +124,38 @@ export const useStore = create<State>((set, get) => ({
   markSaved: (via) => set((s) => ({ saveStatus: via, savedVia: via, savedShapes: s.shapes })),
 
   set: (p) => set(p),
-  setModel: (url, id) => set({ modelUrl: url, modelId: id, layers: [], layerVisible: {}, shapes: [], selectedId: null, past: [], future: [], saveStatus: 'idle' }),
+  openProject: (p, via = 'saved') =>
+    set({
+      currentProject: p,
+      projectListOpen: false,
+      modelUrl: getModelUrl(p.modelId),
+      modelId: p.modelId,
+      layers: [],
+      layerVisible: {},
+      shapes: p.shapes,
+      savedShapes: p.shapes,
+      savedVia: via,
+      saveStatus: p.shapes.length ? via : 'idle',
+      selectedId: null,
+      past: [],
+      future: [],
+      lastKey: null,
+      placeMode: false,
+    }),
+  closeProject: () =>
+    set({
+      currentProject: null,
+      projectListOpen: true,
+      shapes: [],
+      savedShapes: null,
+      selectedId: null,
+      past: [],
+      future: [],
+      saveStatus: 'idle',
+      placeMode: false,
+    }),
+  renameCurrentProject: (name) =>
+    set((s) => (s.currentProject ? { currentProject: { ...s.currentProject, name } } : {})),
   setLayers: (layers, bounds) => set({ layers, bounds }),
   toggleLayer: (id, visible) => set((s) => ({ layerVisible: { ...s.layerVisible, [id]: visible } })),
   setAllLayers: (visible) =>
