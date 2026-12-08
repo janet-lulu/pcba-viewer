@@ -200,7 +200,7 @@ export default function ProjectListModal() {
           <div className="modal-card confirm-modal">
             <div className="modal-head">
               <div className="confirm-title">
-                <span className="confirm-icon"><Icon name="alert" size={18} /></span>
+                <span className="confirm-icon"><Icon name="alert" size={16} /></span>
                 <span>{t('switchConfirmTitle')}</span>
               </div>
               <div className="spacer" />
@@ -234,7 +234,7 @@ export default function ProjectListModal() {
                     await runSwitch(act);
                   }}
                 >
-                  <Icon name="save" /> {t('saveAndSwitch')}
+                  {t('saveAndSwitch')}
                 </button>
               </div>
             </div>

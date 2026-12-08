@@ -55,13 +55,57 @@ const PATHS: Record<string, JSX.Element> = {
   ),
   alert: (
     <>
-      <path d="M12 3.5L2.8 19.5h18.4L12 3.5z" />
-      <path d="M12 9.5v4.5M12 17h.01" />
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7.5v5.5M12 16.2h.01" />
+    </>
+  ),
+  zoomIn: (
+    <>
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="M15.5 15.5L20.5 20.5M8 10.5h5M10.5 8v5" />
+    </>
+  ),
+  zoomOut: (
+    <>
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="M15.5 15.5L20.5 20.5M8 10.5h5" />
+    </>
+  ),
+  resetView: (
+    <>
+      <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" />
+      <circle cx="12" cy="12" r="2.5" />
+    </>
+  ),
+  rotate: (
+    <>
+      <path d="M20 12a8 8 0 1 1-2.34-5.66" />
+      <path d="M20 4v5h-5" />
+    </>
+  ),
+  wireframe: (
+    <>
+      <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+      <path d="M4 7.5L12 12l8-4.5M12 12v9M4 16.5L12 12l8 4.5M12 3v9" />
+    </>
+  ),
+  axes: (
+    <>
+      <path d="M7 17V4M7 17h13M7 17l-4 4" />
+      <path d="M5 6l2-2 2 2M18 15l2 2-2 2" />
+    </>
+  ),
+  grid: (
+    <>
+      <rect x="4" y="4" width="16" height="16" rx="1.5" />
+      <path d="M4 9.5h16M4 14.5h16M9.5 4v16M14.5 4v16" />
     </>
   ),
 };
 
-export default function Icon({ name, size = 16 }: { name: keyof typeof PATHS; size?: number }) {
+export type IconName = keyof typeof PATHS;
+
+export default function Icon({ name, size = 16 }: { name: IconName; size?: number }) {
   return (
     <svg
       width={size}
