@@ -53,6 +53,12 @@ const PATHS: Record<string, JSX.Element> = {
       <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
     </>
   ),
+  alert: (
+    <>
+      <path d="M12 3.5L2.8 19.5h18.4L12 3.5z" />
+      <path d="M12 9.5v4.5M12 17h.01" />
+    </>
+  ),
 };
 
 export default function Icon({ name, size = 16 }: { name: keyof typeof PATHS; size?: number }) {

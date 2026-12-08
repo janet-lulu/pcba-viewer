@@ -199,7 +199,10 @@ export default function ProjectListModal() {
         <div className="modal-backdrop modal-sub">
           <div className="modal-card confirm-modal">
             <div className="modal-head">
-              <div className="confirm-title">{t('switchConfirmTitle')}</div>
+              <div className="confirm-title">
+                <span className="confirm-icon"><Icon name="alert" size={18} /></span>
+                <span>{t('switchConfirmTitle')}</span>
+              </div>
               <div className="spacer" />
               <button className="btn-close" disabled={busy} onClick={() => setPendingSwitch(null)} title={t('cancel')} aria-label={t('cancel')}>
                 <Icon name="close" size={16} />
