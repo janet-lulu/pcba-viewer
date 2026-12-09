@@ -101,6 +101,19 @@ const PATHS: Record<string, JSX.Element> = {
       <path d="M4 9.5h16M4 14.5h16M9.5 4v16M14.5 4v16" />
     </>
   ),
+  copy: (
+    <>
+      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    </>
+  ),
+  trash: (
+    <>
+      <path d="M4 7h16M9.5 7V4.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V7" />
+      <path d="M6.5 7l1 12.5a1 1 0 0 0 1 .5h7a1 1 0 0 0 1-.5l1-12.5" />
+      <path d="M10 11v5M14 11v5" />
+    </>
+  ),
 };
 
 export type IconName = keyof typeof PATHS;

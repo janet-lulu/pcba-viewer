@@ -83,6 +83,11 @@ function ShapeMesh({ shape }: { shape: Shape }) {
   const gizmoMode = useStore((s) => s.gizmoMode);
   const wireframe = useStore((s) => s.wireframe);
   const [obj, setObj] = useState<THREE.Mesh | null>(null);
+  const [hovered, setHovered] = useState(false);
+
+  useEffect(() => () => {
+    if (hovered) document.body.style.cursor = '';
+  }, [hovered]);
 
   const key = JSON.stringify([shape.kind, shape.type, shape.params]);
   const geometry = useMemo(() => buildGeometry(shape), [key]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -114,6 +119,16 @@ function ShapeMesh({ shape }: { shape: Shape }) {
         position={shape.position}
         rotation={[shape.rotation[0] * DEG, shape.rotation[1] * DEG, shape.rotation[2] * DEG]}
         onClick={onClick}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHovered(true);
+          document.body.style.cursor = 'pointer';
+        }}
+        onPointerOut={(e) => {
+          e.stopPropagation();
+          setHovered(false);
+          document.body.style.cursor = '';
+        }}
         raycast={selected && placeMode ? () => null : undefined}
       >
         <meshStandardMaterial
@@ -125,7 +140,7 @@ function ShapeMesh({ shape }: { shape: Shape }) {
           polygonOffsetFactor={-2}
           roughness={0.5}
         />
-        {selected && <Edges color="#ffffff" threshold={20} />}
+        {(selected || hovered) && <Edges color={selected ? '#ffffff' : '#60a5fa'} threshold={20} />}
       </mesh>
       {selected && obj && <TransformControls object={obj} mode={gizmoMode} size={0.8} onMouseUp={commit} />}
     </>

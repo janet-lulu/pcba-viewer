@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useStore } from '../store';
 import type { Shape, Vec3 } from '../types';
+import Icon from './Icon';
 
 function NumInput({ value, onCommit, min, step = 0.1 }: { value: number; onCommit: (v: number) => void; min?: number; step?: number }) {
   const [text, setText] = useState(String(value));
@@ -45,8 +46,7 @@ function Vec3Input({ label, value, onChange }: { label: string; value: Vec3; onC
 
 function Editor({ shape }: { shape: Shape }) {
   const { t } = useTranslation();
-  const { updateShape, updateParams, removeShape, duplicateShape } = useStore.getState();
-  const placeMode = useStore((s) => s.placeMode);
+  const { updateShape, updateParams } = useStore.getState();
   const p = shape.params;
   const k = (f: string) => `${shape.id}:${f}`;
   const hLabel = shape.kind === '2d' ? t('thickness') : t('height');
@@ -96,17 +96,11 @@ function Editor({ shape }: { shape: Shape }) {
       <div className="section-title">{t('color')}</div>
       <Field label={t('color')}><input type="color" value={shape.color} onChange={(e) => updateShape(shape.id, { color: e.target.value }, k('color'))} /></Field>
       <Field label={t('opacity')}>
-        <input type="range" min={0.1} max={1} step={0.05} value={shape.opacity} onChange={(e) => updateShape(shape.id, { opacity: parseFloat(e.target.value) }, k('op'))} />
+        <div className="range-row">
+          <input type="range" min={0.1} max={1} step={0.05} value={shape.opacity} onChange={(e) => updateShape(shape.id, { opacity: parseFloat(e.target.value) }, k('op'))} />
+          <span className="range-val">{Math.round(shape.opacity * 100)}%</span>
+        </div>
       </Field>
-
-      <button className={'btn wide' + (placeMode ? ' primary' : '')} onClick={() => useStore.getState().set({ placeMode: !placeMode })}>
-        ⌖ {t('place')} {placeMode ? '· ON' : ''}
-      </button>
-      <div className="muted small">{t('placeHint')}</div>
-      <div className="row gap">
-        <button className="btn" onClick={() => duplicateShape(shape.id)}>{t('duplicate')}</button>
-        <button className="btn danger" onClick={() => removeShape(shape.id)}>{t('delete')}</button>
-      </div>
     </div>
   );
 }
@@ -114,9 +108,22 @@ function Editor({ shape }: { shape: Shape }) {
 export default function Inspector() {
   const { t } = useTranslation();
   const shape = useStore((s) => s.shapes.find((x) => x.id === s.selectedId));
+  const { duplicateShape, removeShape } = useStore.getState();
   return (
     <aside className="right">
-      <div className="panel-title">{t('properties')}</div>
+      <div className="panel-title">
+        <span>{t('properties')}</span>
+        {shape && (
+          <div className="panel-actions">
+            <button className="panel-icon-btn" title={t('duplicate')} onClick={() => duplicateShape(shape.id)}>
+              <Icon name="copy" size={16} />
+            </button>
+            <button className="panel-icon-btn danger" title={`${t('delete')} (Delete)`} onClick={() => removeShape(shape.id)}>
+              <Icon name="trash" size={16} />
+            </button>
+          </div>
+        )}
+      </div>
       <div className="panel-body">{shape ? <Editor shape={shape} /> : <div className="muted pad">{t('noSelection')}</div>}</div>
     </aside>
   );
