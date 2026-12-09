@@ -83,6 +83,12 @@ const PATHS: Record<string, JSX.Element> = {
       <path d="M20 4v5h-5" />
     </>
   ),
+  scale: (
+    <>
+      <path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6" />
+      <rect x="9.5" y="9.5" width="5" height="5" rx="0.8" />
+    </>
+  ),
   wireframe: (
     <>
       <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />

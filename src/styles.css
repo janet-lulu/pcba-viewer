@@ -134,3 +134,25 @@ html, body, #root { margin: 0; height: 100%; background: var(--bg); overflow: hi
 .panel-body::-webkit-scrollbar-track, .pts-wrap::-webkit-scrollbar-track { background: transparent; }
 .panel-body::-webkit-scrollbar-thumb, .pts-wrap::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
 .panel-body::-webkit-scrollbar-thumb:hover, .pts-wrap::-webkit-scrollbar-thumb:hover { background: var(--muted); border: 2px solid transparent; background-clip: content-box; }
+.section-title-row { display: flex; align-items: center; justify-content: space-between; margin: 20px 0 8px; }
+.section-title-row .section-title { margin: 0; }
+.sketch-modal { width: min(860px, 100%); height: min(640px, 88vh); max-height: 88vh; }
+.sketch-title { font-weight: 700; font-size: 15px; }
+.sketch-body { flex: 1; display: grid; grid-template-columns: 1fr 270px; min-height: 0; }
+.sketch-canvas { position: relative; display: flex; align-items: center; justify-content: center; background: var(--bg); border-right: 1px solid var(--line); min-height: 0; padding: 12px; overflow: hidden; }
+.sketch-canvas svg { width: 100%; height: 100%; display: block; user-select: none; }
+.sketch-grid { stroke: var(--line); opacity: .55; }
+.sketch-axis { stroke: var(--muted); opacity: .8; }
+.sketch-axes { position: absolute; left: 14px; bottom: 10px; font-size: 12px; color: var(--muted); pointer-events: none; }
+.sketch-side { display: flex; flex-direction: column; gap: 8px; padding: 14px; overflow: hidden; background: var(--panel); }
+.sketch-list-head { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+.vertex-list { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 4px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.vertex-row { display: grid; grid-template-columns: 22px 1fr 1fr 24px; align-items: center; gap: 6px; padding: 3px 4px; border-radius: 6px; }
+.vertex-row.sel { background: var(--sel-bg); }
+.vertex-row .vn { color: var(--muted); text-align: center; }
+.vertex-row input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; font: inherit; }
+.vertex-row input:focus { outline: 1px solid var(--accent2); }
+.sketch-error { color: var(--danger); font-size: 12px; padding: 6px 8px; border-radius: 6px; background: rgba(229, 72, 77, .12); border: 1px solid rgba(229, 72, 77, .4); }
+.sketch-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--panel); }
+.scale-row { display: flex; align-items: center; gap: 6px; }
+.scale-row input { flex: 1; min-width: 0; }

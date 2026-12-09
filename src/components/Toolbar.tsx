@@ -45,6 +45,7 @@ export function ShapeToolbar() {
     <div className="shape-toolbar">
       <ToolBtn icon="move" label={`${t('move')} (W)`} disabled={!hasSelection} on={hasSelection && gizmoMode === 'translate'} click={() => set({ gizmoMode: 'translate' })} />
       <ToolBtn icon="rotate" label={`${t('rotateGizmo')} (E)`} disabled={!hasSelection} on={hasSelection && gizmoMode === 'rotate'} click={() => set({ gizmoMode: 'rotate' })} />
+      <ToolBtn icon="scale" label={`${t('scaleGizmo')} (R)`} disabled={!hasSelection} on={hasSelection && gizmoMode === 'scale'} click={() => set({ gizmoMode: 'scale' })} />
     </div>
   );
 }

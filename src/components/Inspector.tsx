@@ -68,7 +68,12 @@ function Editor({ shape }: { shape: Shape }) {
 
       {shape.type === 'polygon' && (
         <>
-          <div className="section-title">{t('vertices')}</div>
+          <div className="section-title-row">
+            <div className="section-title">{t('vertices')}</div>
+            <button className="btn sm" onClick={() => useStore.getState().openSketchForEdit(shape.id)}>
+              {t('sketchEditBtn')}
+            </button>
+          </div>
           <div className="pts-wrap"><table className="pts">
             <tbody>
               {pts.map((pt, i) => (

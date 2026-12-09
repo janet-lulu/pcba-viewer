@@ -58,6 +58,7 @@ const PALETTE: { kind: '2d' | '3d'; items: { label: string; item: PaletteItem; i
 function ShapesTab() {
   const { t } = useTranslation();
   const add = useStore((s) => s.addShape);
+  const openSketchForNew = useStore((s) => s.openSketchForNew);
   const shapes = useStore((s) => s.shapes);
   const selectedId = useStore((s) => s.selectedId);
   const select = useStore((s) => s.select);
@@ -71,7 +72,12 @@ function ShapesTab() {
           <div className="muted small">{t(g.kind)}</div>
           <div className="palette">
             {g.items.map((i) => (
-              <button key={i.label} className="pal-btn" onClick={() => add(i.item)} title={t(i.label)}>
+              <button
+                key={i.label}
+                className="pal-btn"
+                onClick={() => (i.item.type === 'polygon' ? openSketchForNew(i.item.kind) : add(i.item))}
+                title={t(i.label)}
+              >
                 <span className="pal-icon">{i.icon}</span>
                 <span>{t(i.label)}</span>
               </button>

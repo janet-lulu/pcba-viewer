@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import type { OrbitControls as OrbitImpl } from 'three-stdlib';
 import { useStore } from '../store';
 import { buildGeometry, DEG } from '../geometry';
+import { scalePolygon } from '../polygon';
 import type { LayerNode, Shape } from '../types';
 import { viewApi, zoomCamera } from '../viewApi';
 
@@ -104,6 +105,43 @@ function ShapeMesh({ shape }: { shape: Shape }) {
   const commit = () => {
     if (!obj) return;
     const r = (v: number) => Math.round(v * 1000) / 1000;
+    if (gizmoMode === 'scale') {
+      const sx = obj.scale.x;
+      const sy = obj.scale.y;
+      const sz = obj.scale.z;
+      obj.scale.set(1, 1, 1);
+      if (Math.abs(sx - 1) < 1e-4 && Math.abs(sy - 1) < 1e-4 && Math.abs(sz - 1) < 1e-4) return;
+      const rMin = (v: number) => Math.max(0.05, r(v));
+      const p = shape.params;
+      const xzChanged = Math.abs(sx - 1) >= 1e-4 || Math.abs(sz - 1) >= 1e-4;
+      const yChanged = shape.kind === '3d' && Math.abs(sy - 1) >= 1e-4;
+      const xzFactor = Math.abs(sx - 1) >= Math.abs(sz - 1) ? sx : sz;
+      const patch: Partial<Shape['params']> = {};
+      switch (shape.type) {
+        case 'sphere': {
+          const f = yChanged && !xzChanged ? sy : xzFactor;
+          patch.radius = rMin((p.radius ?? 3) * f);
+          break;
+        }
+        case 'circle':
+        case 'cylinder':
+          if (xzChanged) patch.radius = rMin((p.radius ?? 3) * xzFactor);
+          if (yChanged) patch.height = rMin((p.height ?? 5) * sy);
+          break;
+        case 'rect':
+        case 'box':
+          if (Math.abs(sx - 1) >= 1e-4) patch.width = rMin((p.width ?? 6) * sx);
+          if (Math.abs(sz - 1) >= 1e-4) patch.depth = rMin((p.depth ?? 6) * sz);
+          if (yChanged) patch.height = rMin((p.height ?? 5) * sy);
+          break;
+        case 'polygon':
+          if (xzChanged && p.points?.length) patch.points = scalePolygon(p.points, Math.max(0.05, xzFactor));
+          if (yChanged) patch.height = rMin((p.height ?? 3) * sy);
+          break;
+      }
+      if (Object.keys(patch).length) useStore.getState().updateParams(shape.id, patch);
+      return;
+    }
     useStore.getState().updateShape(shape.id, {
       position: [r(obj.position.x), r(obj.position.y), r(obj.position.z)],
       rotation: [r(obj.rotation.x / DEG), r(obj.rotation.y / DEG), r(obj.rotation.z / DEG)],
@@ -142,7 +180,15 @@ function ShapeMesh({ shape }: { shape: Shape }) {
         />
         {(selected || hovered) && <Edges color={selected ? '#ffffff' : '#60a5fa'} threshold={20} />}
       </mesh>
-      {selected && obj && <TransformControls object={obj} mode={gizmoMode} size={0.8} onMouseUp={commit} />}
+      {selected && obj && (
+        <TransformControls
+          object={obj}
+          mode={gizmoMode}
+          size={0.8}
+          showY={gizmoMode !== 'scale' || shape.kind === '3d'}
+          onMouseUp={commit}
+        />
+      )}
     </>
   );
 }

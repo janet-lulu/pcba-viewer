@@ -1,6 +1,14 @@
 import { create } from 'zustand';
 import type { LayerNode, PaletteItem, Project, Shape, Vec3 } from './types';
 import { getModelUrl } from './models';
+import { SAMPLE_POLYGON } from './polygon';
+
+export interface SketchState {
+  key: number;
+  kind: '2d' | '3d';
+  shapeId: string | null;
+  points: [number, number][];
+}
 
 export type SaveStatus = 'idle' | 'dirty' | 'saving' | 'saved' | 'error' | 'local';
 
@@ -23,7 +31,7 @@ interface State {
   axes: boolean;
   grid: boolean;
   placeMode: boolean;
-  gizmoMode: 'translate' | 'rotate';
+  gizmoMode: 'translate' | 'rotate' | 'scale';
   cursor: Vec3 | null;
   fps: number;
   // shapes
@@ -47,7 +55,7 @@ interface State {
   set: (p: Partial<State>) => void;
 
   loadShapes: (s: Shape[]) => void;
-  addShape: (item: PaletteItem) => void;
+  addShape: (item: PaletteItem, points?: [number, number][]) => void;
   updateShape: (id: string, patch: Partial<Shape>, key?: string) => void;
   updateParams: (id: string, patch: Partial<Shape['params']>, key?: string) => void;
   removeShape: (id: string) => void;
@@ -55,6 +63,12 @@ interface State {
   select: (id: string | null) => void;
   undo: () => void;
   redo: () => void;
+
+  sketch: SketchState | null;
+  openSketchForNew: (kind: '2d' | '3d') => void;
+  openSketchForEdit: (shapeId: string) => void;
+  closeSketch: () => void;
+  finishSketch: (points: [number, number][]) => void;
 }
 
 const MAX_HISTORY = 100;
@@ -135,6 +149,7 @@ export const useStore = create<State>((set, get) => ({
   saveStatus: 'idle',
   savedShapes: null,
   savedVia: 'saved',
+  sketch: null,
   markSaved: (via) => set((s) => ({ saveStatus: via, savedVia: via, savedShapes: s.shapes })),
 
   set: (p) => set(p),
@@ -155,6 +170,7 @@ export const useStore = create<State>((set, get) => ({
       future: [],
       lastKey: null,
       placeMode: false,
+      sketch: null,
     }),
   closeProject: () =>
     set({
@@ -167,6 +183,7 @@ export const useStore = create<State>((set, get) => ({
       future: [],
       saveStatus: 'idle',
       placeMode: false,
+      sketch: null,
     }),
   renameCurrentProject: (name) =>
     set((s) => (s.currentProject ? { currentProject: { ...s.currentProject, name } } : {})),
@@ -202,9 +219,10 @@ export const useStore = create<State>((set, get) => ({
 
   loadShapes: (shapes) => set({ shapes, savedShapes: shapes, past: [], future: [], selectedId: null, saveStatus: 'saved', lastKey: null }),
 
-  addShape: (item) => {
+  addShape: (item, points) => {
     const s = get();
     const d = defaults(item);
+    if (points && d.type === 'polygon') d.params = { ...d.params, points };
     const n = s.shapes.length;
     const shape: Shape = {
       id: crypto.randomUUID(),
@@ -263,5 +281,28 @@ export const useStore = create<State>((set, get) => ({
       saveStatus: next === s.savedShapes ? s.savedVia : 'dirty',
       selectedId: next.some((x) => x.id === s.selectedId) ? s.selectedId : null,
     });
+  },
+
+  openSketchForNew: (kind) =>
+    set({ sketch: { key: Date.now(), kind, shapeId: null, points: SAMPLE_POLYGON } }),
+  openSketchForEdit: (shapeId) => {
+    const sh = get().shapes.find((x) => x.id === shapeId);
+    if (!sh) return;
+    set({
+      sketch: {
+        key: Date.now(),
+        kind: sh.kind,
+        shapeId,
+        points: sh.params.points?.length ? sh.params.points : SAMPLE_POLYGON,
+      },
+    });
+  },
+  closeSketch: () => set({ sketch: null }),
+  finishSketch: (points) => {
+    const sk = get().sketch;
+    if (!sk) return;
+    if (sk.shapeId) get().updateParams(sk.shapeId, { points });
+    else get().addShape({ kind: sk.kind, type: 'polygon' }, points);
+    set({ sketch: null });
   },
 }));
