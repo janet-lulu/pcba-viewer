@@ -1,0 +1,35 @@
+name: Keep Supabase Alive
+
+on:
+  schedule:
+    # 每 3 天執行一次（UTC 02:00 / 台北時間 10:00），避免 Supabase Free 方案因 7 天無活動而暫停
+    - cron: '0 2 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping backend / Supabase
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          if [ -n "$APP_URL" ]; then
+            echo "Pinging ${APP_URL%/}/api/projects ..."
+            status=$(curl -sS -o /dev/null -w "%{http_code}" "${APP_URL%/}/api/projects")
+            echo "HTTP status: $status"
+            [ "$status" -ge 200 ] && [ "$status" -lt 300 ]
+          elif [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_SERVICE_KEY" ]; then
+            echo "Pinging Supabase REST API..."
+            status=$(curl -sS -o /dev/null -w "%{http_code}" \
+              "${SUPABASE_URL%/}/rest/v1/projects?select=id&limit=1" \
+              -H "apikey: $SUPABASE_SERVICE_KEY" \
+              -H "Authorization: Bearer $SUPABASE_SERVICE_KEY")
+            echo "HTTP status: $status"
+            [ "$status" -ge 200 ] && [ "$status" -lt 300 ]
+          else
+            echo "::error::請在 GitHub Repository Secrets 設定 APP_URL（推薦，例如 https://your-app.vercel.app），或設定 SUPABASE_URL 與 SUPABASE_SERVICE_KEY。"
+            exit 1
+          fi
